@@ -1,0 +1,54 @@
+npx playwright test --ui
+npx playwright test --headed
+npx playwright test
+npx playwright codegen https://erp-company-web-uat-bpdthsanc7azabhv.z01.azurefd.net/
+npx playwright codegen https://cms.zynkatech.com/charger
+await page.screenshot({ path: 'screenshots/page.png' });
+
+try {
+  await priority(page);
+} catch (err) {
+  await page.screenshot({
+    path: `screenshots/priority-failed.png`,
+    fullPage: true
+  });
+  throw err; // agar test fail bhi karna ho
+}
+ await page.waitForTimeout(3000);
+ 
+
+  // "companyType":"child",
+    // "companyType":"agent",
+    // "companyType":"uk"
+
+
+
+ await page.waitForTimeout(3000);
+await page.getByRole('button', { name: 'Sales' }).click();
+await page.getByRole('link', { name: 'Lead Management' }).click();
+
+// Excel
+const [excelDownload] = await Promise.all([
+  page.waitForEvent('download'),
+  page.getByRole('button', { name: 'Export To Excel' }).click()
+]);
+await excelDownload.saveAs('downloads/leads.xlsx');
+
+// PDF
+const [pdfDownload] = await Promise.all([
+  page.waitForEvent('download'),
+  page.getByRole('button', { name: 'Export To PDF' }).click()
+]);
+await pdfDownload.saveAs('downloads/leads.pdf');
+ await page.waitForTimeout(5000);
+const [chooser] = await Promise.all([
+  page.waitForEvent('filechooser'),
+  page.getByRole('button', { name: 'Import Lead' }).click()
+]);
+
+await chooser.setFiles('downloads/leads.xlsx');
+
+ await page.waitForTimeout(10000);
+
+
+  await globalExportDocument(page, page.getByRole('button', { name: 'Export To Excel' }),'lead2.xlsx');
